@@ -22,14 +22,20 @@ class Job:
         self.operator_saga_dict = operator_saga_dict
         self.operators: dict[str, AbstractOperator] = {}
 
-    async def run(self) -> None:
-        raise NotImplementedError  # pragma: no cover
+        self.managers: dict[str, Manager] = {}
 
     async def start(self) -> None:
         self.status = JobStatus.PROCESSING
 
         for operator_saga in self.operator_saga_dict.values():
+            manager = Manager(self.saga, operator_saga)
             operator = operator_saga.operator_cls(self.queues)
             await operator.start()
 
         self._task = asyncio.create_task(self.run())
+
+    def cancel(self) -> None:
+        self._task.cancel()
+        self.status = JobStatus.ABORTED
+        for manager in self.managers:
+            manager.cancel()

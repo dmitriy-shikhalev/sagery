@@ -1,4 +1,4 @@
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from sagery.storage import Storage
 
@@ -31,3 +31,15 @@ class TestStorage:
 
         with patch.object(storage, "_storage", {job.id: job}):
             assert storage.get_job(job.id) == job
+
+    async def test_start_job(self) -> None:
+        job = Mock(start=AsyncMock())
+        sagas_dict = Mock()
+        _storage = {job.id: job}
+        storage = Storage(sagas_dict)
+
+        with patch.object(storage, "_storage", _storage):
+            returned = await storage.start_job(job.id)
+
+            assert returned == job
+            job.start.assert_called_once_with()

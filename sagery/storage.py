@@ -22,7 +22,9 @@ class Storage:
         return job
 
     def cancel_job(self, job_id: str) -> Job:
-        raise NotImplementedError
+        job = self._storage[job_id]
+        job.cancel()
+        return job
 
     def delete_job(self, job_id: str) -> None:
         raise NotImplementedError
