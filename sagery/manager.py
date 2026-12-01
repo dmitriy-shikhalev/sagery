@@ -1,5 +1,5 @@
 import logging
-from asyncio import Queue
+from asyncio import Queue, Task, create_task, gather
 
 from sagery.operators import AbstractOperator
 from sagery.schema import Operator as SchemaOperator
@@ -20,13 +20,15 @@ class Manager:
         self.operators = {
             name: schema_operator.operator_cls(self.queues) for name, schema_operator in self.schema_operators.items()
         }
+        self.tasks: list[Task] = []
 
-    async def start(self) -> None:
+    async def run(self) -> None:
         for name, operator in self.operators.items():
             logger.info(f"Starting operator {name}")
-            await operator.start()
+            self.tasks.append(create_task(operator.run(), name=name))
+        await gather(*self.tasks, return_exceptions=True)
 
     def cancel(self) -> None:
-        for name, operator in self.operators.items():
-            logger.info(f"Cancelling operator {name}")
-            operator.cancel()
+        for task in self.tasks:
+            logger.info("Cancelling operator %s", task.get_name())
+            task.cancel()

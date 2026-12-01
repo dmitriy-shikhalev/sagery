@@ -1,6 +1,5 @@
 from asyncio import Task, create_task
 
-from sagery.enums import JobStatus
 from sagery.jobs import Job
 from sagery.schema import Saga
 
