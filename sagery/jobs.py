@@ -1,9 +1,12 @@
 import asyncio
+import logging
 import uuid
 
 from sagery.enums import JobStatus
 from sagery.manager import Manager
 from sagery.schema import Saga
+
+logger = logging.getLogger(__name__)
 
 
 class Job:
@@ -18,19 +21,22 @@ class Job:
         self.manager: Manager = Manager(self.saga.operators, self.queues)
 
     async def run(self) -> None:
-        raise NotImplementedError
+        self.status = JobStatus.RUNNING
 
-    async def start(self) -> None:
-        self.status = JobStatus.PROCESSING
-        await self.manager.start()
+        try:
+            await self.manager.run()
+        except asyncio.CancelledError:
+            logger.info(f"Job {self.id} was cancelled")
+            self.status = JobStatus.ABORTED
+        except Exception as error:
+            logger.error(f"Job {self.id} failed: {error}")
+            self.status = JobStatus.FAILED
+        else:
+            logger.info(f"Job {self.id} succeeded")
+            self.status = JobStatus.DONE
 
     def cancel(self) -> None:
-        self.status = JobStatus.ABORTED
         self.manager.cancel()
 
     def error(self) -> None:
-        self.status = JobStatus.FAILED
         self.manager.cancel()
-
-    def done(self) -> None:
-        self.status = JobStatus.DONE

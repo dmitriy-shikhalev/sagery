@@ -3,7 +3,7 @@ from enum import StrEnum
 
 class JobStatus(StrEnum):
     PREPARING = "preparing"
-    PROCESSING = "processing"
+    RUNNING = "running"
     DONE = "done"
     FAILED = "failed"
     ABORTED = "aborted"
