@@ -106,6 +106,7 @@ module = [
     "conftest",
     "tests.*"
 ]
+ignore_errors = true
 # Разрешает определять функции без аннотаций типов
 disallow_untyped_defs = false
 # Разрешает определять частично типизированные функции

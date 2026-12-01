@@ -5,7 +5,8 @@ from sagery.manager import Manager
 
 class TestManager:
     def test_init(self) -> None:
-        saga = Mock()
+        schema_operators = {Mock(): Mock()}
+        queues = Mock()
 
-        manager = Manager(saga)
-        assert manager.saga == saga
+        manager = Manager(schema_operators, queues)  # type: ignore[arg-type]
+        assert manager.schema_operators == schema_operators

@@ -15,7 +15,10 @@ class Job:
 
         queues: dict[str, asyncio.Queue] = {queue_name: asyncio.Queue() for queue_name in saga.queues}
         self.queues = queues
-        self.manager: Manager = Manager(self.saga.operators, self.queues, self)  # todo: remove third arg in Manager before end
+        self.manager: Manager = Manager(self.saga.operators, self.queues)
+
+    async def run(self) -> None:
+        raise NotImplementedError
 
     async def start(self) -> None:
         self.status = JobStatus.PROCESSING
@@ -25,13 +28,9 @@ class Job:
         self.status = JobStatus.ABORTED
         self.manager.cancel()
 
-    def abort(self) -> None:
-        self.status = JobStatus.ABORTED
-        self.manager.abort()
-
     def error(self) -> None:
         self.status = JobStatus.FAILED
-        self.manager.error()
+        self.manager.cancel()
 
     def done(self) -> None:
         self.status = JobStatus.DONE

@@ -53,6 +53,11 @@ class AbstractOperator(ABC):
     async def run(self) -> None:  # pragma: no coverage
         raise NotImplementedError
 
+    def cancel(self) -> None:
+        if self.task is None:
+            raise RuntimeError(f"Try to cancel operator {self}, that has not been started!")
+        self.task.cancel("Task ancelled")
+
 
 class sum_2(AbstractOperator):
     async def run(self) -> None:
