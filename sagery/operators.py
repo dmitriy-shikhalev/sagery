@@ -3,8 +3,6 @@ import logging
 from abc import ABC, abstractmethod
 from typing import Any
 
-from sagery.enums import OperatorStatus
-
 logger = logging.getLogger(__name__)
 
 
@@ -13,8 +11,7 @@ class AbstractOperator(ABC):
     time: int | None = None
 
     def __init__(
-        self,
-        queues: dict[str, asyncio.Queue[Any]],
+        self, queues: dict[str, asyncio.Queue[Any]],
     ) -> None:
         self.__queues = queues
 

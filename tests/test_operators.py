@@ -2,7 +2,6 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from sagery.enums import OperatorStatus
 from sagery.operators import sum_2
 
 

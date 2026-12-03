@@ -10,6 +10,8 @@ logger = logging.getLogger(__name__)
 
 
 class Job:
+    _task: asyncio.Task | None = None
+
     def __init__(self, saga: Saga, comment: str):
         self.id = uuid.uuid4().hex
         self.saga = saga
@@ -19,6 +21,9 @@ class Job:
         queues: dict[str, asyncio.Queue] = {queue_name: asyncio.Queue() for queue_name in saga.queues}
         self.queues = queues
         self.manager: Manager = Manager(self.saga.operators, self.queues)
+
+    async def start(self) -> None:
+        self._task = asyncio.create_task(self.run())
 
     async def run(self) -> None:
         self.status = Status.RUNNING
@@ -40,4 +45,5 @@ class Job:
         self.manager.cancel()
 
     def error(self) -> None:
+        self.status = Status.ERROR
         self.manager.cancel()
