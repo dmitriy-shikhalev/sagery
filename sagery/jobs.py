@@ -42,8 +42,6 @@ class Job:
 
     def cancel(self) -> None:
         self.status = Status.CANCELLED
-        self.manager.cancel()
 
     def error(self) -> None:
         self.status = Status.ERROR
-        self.manager.cancel()
