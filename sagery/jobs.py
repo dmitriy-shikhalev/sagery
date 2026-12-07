@@ -33,17 +33,15 @@ class Job:
         except asyncio.CancelledError:
             logger.info(f"Job {self.id} was cancelled")
             self.status = Status.CANCELLED
+            self.manager.cancel()
         except Exception as error:
             logger.error(f"Job {self.id} failed: {error}")
             self.status = Status.ERROR
+            self.manager.cancel()
         else:
             logger.info(f"Job {self.id} succeeded")
             self.status = Status.DONE
 
     def cancel(self) -> None:
         self.status = Status.CANCELLED
-        self.manager.cancel()
-
-    def error(self) -> None:  # TODO: remove this method?
-        self.status = Status.ERROR
         self.manager.cancel()
