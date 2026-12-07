@@ -1,3 +1,4 @@
+import asyncio
 from unittest.mock import Mock, call, patch
 
 import pytest
@@ -45,3 +46,39 @@ class TestJob:
             run_mock.assert_called_once_with()
             create_task_mock.assert_called_once_with(run_mock.return_value)
             assert job._task == create_task_mock.return_value
+
+    async def test_run_running(self, job: Job):
+        started = asyncio.Event()
+
+        async def _log_sleep():
+            started.set()
+            while True:
+                await asyncio.sleep(1)
+
+        with patch.object(job.manager, "run", _log_sleep):
+            assert job.status == Status.NOT_STARTED
+            task = asyncio.create_task(job.run())
+
+            await started.wait()
+            assert job.status == Status.RUNNING
+            task.cancel()
+
+    async def test_run_cancel(self, job: Job):
+        with patch.object(job.manager, "run", side_effect=asyncio.CancelledError):
+            await job.run()
+            assert job.status == Status.CANCELLED
+
+    async def test_run_error(self, job: Job):
+        with patch.object(job.manager, "run", side_effect=Exception):
+            await job.run()
+            assert job.status == Status.ERROR
+
+    async def test_run_done(self, job: Job):
+        with patch.object(job.manager, "run"):
+            await job.run()
+            assert job.status == Status.DONE
+
+    def test_cancel(self, job: Job):
+        job.cancel()
+
+        assert job.status == Status.CANCELLED
