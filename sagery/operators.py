@@ -7,9 +7,6 @@ logger = logging.getLogger(__name__)
 
 
 class AbstractOperator(ABC):
-    task: asyncio.Task
-    time: int | None = None
-
     def __init__(self, queues: dict[str, asyncio.Queue[Any]]) -> None:
         self.__queues = queues
 
@@ -20,9 +17,6 @@ class AbstractOperator(ABC):
     @abstractmethod
     async def run(self) -> None:  # pragma: no coverage
         raise NotImplementedError
-
-    def cancel(self) -> None:
-        self.task.cancel()
 
 
 class sum_2(AbstractOperator):
