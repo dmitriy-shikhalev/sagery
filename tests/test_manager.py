@@ -15,7 +15,7 @@ class TestManager:
     @patch("sagery.manager.create_task")
     async def test_run(self, create_task_mock: Mock, gather_mock: Mock) -> None:
         name = Mock()
-        schema_operators = {name: Mock(run=AsyncMock())}
+        schema_operators = {name: Mock()}
         queues = Mock()
 
         manager = Manager(schema_operators, queues)  # type: ignore[arg-type]
@@ -27,3 +27,15 @@ class TestManager:
         )
         assert manager.tasks == [create_task_mock.return_value]
         gather_mock.assert_called_once_with(*manager.tasks, return_exceptions=True)
+
+    def test_cancel(self):
+        schema_operators = {Mock(): Mock()}
+        queues = Mock()
+        manager = Manager(schema_operators, queues)  # type: ignore[arg-type]
+        tasks = [Mock(), Mock()]
+
+        with patch.object(manager, "tasks", tasks):
+            manager.cancel()
+
+            tasks[0].cancel.assert_called_once_with()
+            tasks[1].cancel.assert_called_once_with()
