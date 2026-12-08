@@ -25,17 +25,19 @@ class TestManager:
         create_task_mock.assert_called_once_with(
             schema_operators[name].operator_cls.return_value.run.return_value, name=name
         )
-        assert manager.tasks == [create_task_mock.return_value]
-        gather_mock.assert_called_once_with(*manager.tasks, return_exceptions=True)
+        assert manager.tasks == {name: create_task_mock.return_value}
+        gather_mock.assert_called_once_with(*manager.tasks.values(), return_exceptions=True)
 
     def test_cancel(self):
-        schema_operators = {Mock(): Mock()}
+        name1 = Mock()
+        name2 = Mock()
+        schema_operators = {name1: Mock(), name2: Mock()}
         queues = Mock()
         manager = Manager(schema_operators, queues)  # type: ignore[arg-type]
-        tasks = [Mock(), Mock()]
+        tasks = {name1: Mock(), name2: Mock()}
 
         with patch.object(manager, "tasks", tasks):
             manager.cancel()
 
-            tasks[0].cancel.assert_called_once_with()
-            tasks[1].cancel.assert_called_once_with()
+            tasks[name1].cancel.assert_called_once_with()
+            tasks[name2].cancel.assert_called_once_with()
