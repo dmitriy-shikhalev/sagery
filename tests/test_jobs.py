@@ -1,19 +1,8 @@
 import asyncio
 from unittest.mock import Mock, call, patch
 
-import pytest
-
 from sagery.enums import Status
 from sagery.jobs import Job
-
-
-@pytest.fixture
-def job() -> Job:
-    queues = [Mock(), Mock()]
-    saga = Mock(queues=queues, operators={"a": Mock(), "b": Mock(), "c": Mock()})
-    comment = Mock()
-    job = Job(saga, comment)
-    return job
 
 
 class TestJob:

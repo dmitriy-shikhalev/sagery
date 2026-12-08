@@ -34,19 +34,29 @@ class Manager:
             return Status.DONE
         return Status.RUNNING
 
+    def _get_all_statuses(self) -> list[Status]:
+        statuses: list[Status] = []
+        for name in self.tasks.keys():
+            statuses.append(self.get_operator_status(name))
+        return statuses
+
+    def _has_tasks(self) -> bool:
+        if not self.tasks:
+            return False
+        return True
+
     @property
     def status(self) -> Status:
-        if not self.tasks:
+        if not self._has_tasks():
             return Status.NOT_STARTED
-        for task in self.tasks.values():
-            if task.cancelled():
-                return Status.CANCELLED
-            if task.exception() is not None:
-                return Status.ERROR
-            if task.done():
-                continue
-            break  # task is in progress
-        else:
+
+        statuses = self._get_all_statuses()
+
+        if any(status == Status.ERROR for status in statuses):
+            return Status.ERROR
+        if any(status == Status.CANCELLED for status in statuses):
+            return Status.CANCELLED
+        if all(status == Status.DONE for status in statuses):
             return Status.DONE
         return Status.RUNNING
 
