@@ -53,32 +53,36 @@ class TestManager:
             assert manager.get_operator_status("running-task") == Status.RUNNING
 
     def test_get_all_statuses(self, manager: Manager) -> None:
-        with patch.object(
-            manager,
-            "tasks",
-            {
-                "error-task": Mock(exception=Mock(return_value=True), cancelled=Mock(return_value=False)),
-                "cancelled-task": Mock(exception=Mock(return_value=None), cancelled=Mock(return_value=True)),
-                "done-task": Mock(
-                    exception=Mock(return_value=None),
-                    cancelled=Mock(return_value=False),
-                    done=Mock(return_value=True),
-                ),
-                "running-task": Mock(
-                    exception=Mock(return_value=None),
-                    cancelled=Mock(return_value=False),
-                    done=Mock(return_value=False),
-                ),
-            },
+        tasks = {Mock(): None, Mock(): None, Mock(): None}
+        with (
+            patch.object(
+                manager,
+                "get_operator_status",
+                side_effect=[Status.CANCELLED, Status.DONE, Status.RUNNING],
+            ) as get_operator_statuses_mock,
+            patch.object(manager, "tasks", tasks),
         ):
-            assert manager._get_all_statuses() == [Status.ERROR, Status.CANCELLED, Status.DONE, Status.RUNNING]
+            statuses: list[Status] = manager._get_all_statuses()
 
-    def test_get_all_statuses(self, manager: Manager) -> None:
-        with patch.object(manager, "tasks", {"a": Moc})
+            assert statuses == [Status.CANCELLED, Status.DONE, Status.RUNNING]
 
-    # def test_status_not_started(self, manager: Manager) -> None:
-    #     with patch.object(manager, "tasks", {}):
-    #         assert manager.status == Status.NOT_STARTED
+            assert get_operator_statuses_mock.call_count == 3
+            names = list(tasks.keys())
+            get_operator_statuses_mock.assert_any_call(names[0])
+            get_operator_statuses_mock.assert_any_call(names[1])
+            get_operator_statuses_mock.assert_any_call(names[2])
+
+    def test_has_tasks_nothing(self, manager: Manager) -> None:
+        with patch.object(manager, "tasks", {}):
+            assert manager._has_tasks() is False
+
+    def test_has_tasks_exists(self, manager: Manager) -> None:
+        with patch.object(manager, "tasks", {Mock(): Mock()}):
+            assert manager._has_tasks() is True
+
+    def test_status_not_started(self, manager: Manager) -> None:
+        with patch.object(manager, "_has_tasks", return_value=False):
+            assert manager.status == Status.NOT_STARTED
 
     def test_status_error(self, manager: Manager) -> None:
         with (
@@ -90,6 +94,39 @@ class TestManager:
             patch.object(manager, "_has_tasks", return_value=True),
         ):
             assert manager.status == Status.ERROR
+
+    def test_status_cancelled(self, manager: Manager) -> None:
+        with (
+            patch.object(
+                manager,
+                "_get_all_statuses",
+                Mock(return_value=[Status.NOT_STARTED, Status.CANCELLED, Status.DONE, Status.RUNNING]),
+            ),
+            patch.object(manager, "_has_tasks", return_value=True),
+        ):
+            assert manager.status == Status.CANCELLED
+
+    def test_status_done(self, manager: Manager) -> None:
+        with (
+            patch.object(
+                manager,
+                "_get_all_statuses",
+                Mock(return_value=[Status.DONE, Status.DONE, Status.DONE, Status.DONE]),
+            ),
+            patch.object(manager, "_has_tasks", return_value=True),
+        ):
+            assert manager.status == Status.DONE
+
+    def test_status_running(self, manager: Manager) -> None:
+        with (
+            patch.object(
+                manager,
+                "_get_all_statuses",
+                Mock(return_value=[Status.NOT_STARTED, Status.DONE, Status.DONE, Status.RUNNING]),
+            ),
+            patch.object(manager, "_has_tasks", return_value=True),
+        ):
+            assert manager.status == Status.RUNNING
 
     @patch("sagery.manager.gather", new_callable=AsyncMock)
     @patch("sagery.manager.create_task")
