@@ -1,0 +1,11 @@
+sagas:
+  - name: sum2
+    queues: [a, b, c]
+    operators:
+    - package: sagery
+      module: operators
+      klass: sum_2
+      name: s2
+api:
+  host: localhost
+  port: 7000
