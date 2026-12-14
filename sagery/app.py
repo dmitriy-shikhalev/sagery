@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from sagery.api import router
+from sagery.api.api import router
 from sagery.settings import Settings
 from sagery.storage import Storage
 
@@ -17,7 +17,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app.add_router(router)
-
-
 app = FastAPI(title="sagery", lifespan=lifespan)
+
+
+app.include_router(router)
