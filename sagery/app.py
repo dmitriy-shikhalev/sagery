@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -7,12 +8,16 @@ from sagery.api.api import router
 from sagery.settings import Settings
 from sagery.storage import Storage
 
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    logger.debug("Starting lifespan")
     app.state.settings = Settings()  # type: ignore
     app.state.sagas = app.state.settings.get_sagas_dict()
     app.state.storage = Storage(app.state.sagas)
+    logger.debug("Lifespan initialized")
 
     yield
 
