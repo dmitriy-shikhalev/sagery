@@ -15,8 +15,9 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.debug("Starting lifespan")
     app.state.settings = Settings()  # type: ignore
-    app.state.sagas = app.state.settings.get_sagas_dict()
-    app.state.storage = Storage(app.state.sagas)
+    app.state.sagas = app.state.settings.sagas
+    saga_dict = {saga.name: saga for saga in app.state.settings.sagas}
+    app.state.storage = Storage(saga_dict)
     logger.debug("Lifespan initialized")
 
     yield

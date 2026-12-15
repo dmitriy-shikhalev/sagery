@@ -58,9 +58,6 @@ class Settings(BaseSettings):
     sagas: list[Saga]
     api: ApiSettings
 
-    def get_sagas_dict(self) -> dict[str, SchemaSaga]:
-        return {s.name: s.to_model() for s in self.sagas}
-
     @classmethod
     def settings_customise_sources(
         cls,

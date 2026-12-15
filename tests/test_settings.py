@@ -19,13 +19,13 @@ class TestSettings:
             sagas=[settings.Saga(name="test", queues=[], operators=[])],
             api=settings.ApiSettings(host="test", port=123),
         )
-        sagas = settings_obj.get_sagas_dict()
+        sagas = settings_obj.sagas
         assert len(sagas) == 1
-        assert list(sagas.keys()) == ["test"]
-        saga = list(sagas.values())[0]
+        assert sagas == [settings.Saga(name="test", queues=[], operators=[])]
+        saga = list(sagas)[0]
         assert saga.name == "test"
-        assert saga.queues == set()
-        assert saga.operators == {}
+        assert saga.queues == []
+        assert saga.operators == []
 
     @patch("sagery.settings.YamlConfigSettingsSource")
     def test_settings_customise_sources(self, source_mock: Mock) -> None:

@@ -25,6 +25,7 @@ pytest-mypy = "^1.0.1"
 pytest-ruff = "^0.5"
 pytest-coverage = "^0.0"
 pytest-asyncio = "^1.4.0"
+httpx2 = "^2.18.1"
 
 [build-system]
 requires = ["poetry-core"]
