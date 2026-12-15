@@ -24,3 +24,7 @@ def main() -> None:
 
     settings = Settings()  # type: ignore
     uvicorn.run(app, host=settings.api.host, port=settings.api.port)
+
+
+if __name__ == "__main__":
+    main()  # pragma: no cover
