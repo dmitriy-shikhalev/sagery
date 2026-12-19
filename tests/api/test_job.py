@@ -8,7 +8,7 @@ class TestJob:
         response = test_client.post("/sagas/sum2/jobs/")
         response.raise_for_status()
 
-        assert response.status_code == 200
+        assert response.status_code == 201
         assert response.json() == [
             {
                 "id": ANY,
