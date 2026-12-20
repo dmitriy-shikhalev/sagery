@@ -1,9 +1,11 @@
 import asyncio
 import logging
 import uuid
+from typing import Any
 
 from sagery.enums import Status
 from sagery.manager import Manager
+from sagery.models import Job as JobModel
 from sagery.schema import Saga
 
 logger = logging.getLogger(__name__)
@@ -21,6 +23,9 @@ class Job:
         queues: dict[str, asyncio.Queue] = {queue_name: asyncio.Queue() for queue_name in saga.queues}
         self.queues = queues
         self.manager: Manager = Manager(self.saga.operators, self.queues)
+
+    def as_model(self) -> JobModel:
+        return JobModel(id=self.id, saga_name=self.saga.name, comment=self.comment, status=self.status)
 
     async def start(self) -> None:
         self._task = asyncio.create_task(self.run())

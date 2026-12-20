@@ -9,19 +9,16 @@ logger = logging.getLogger(__name__)
 
 
 class Manager:
-    operators: dict[str, AbstractOperator]
+    operators: dict[str, SchemaOperator]
     tasks: dict[str, Task]
 
     def __init__(
         self,
-        schema_operators: dict[str, SchemaOperator],
+        operators: dict[str, SchemaOperator],
         queues: dict[str, Queue],
     ):
-        self.schema_operators = schema_operators
+        self.operators = operators
         self.queues = queues
-        self.operators = {
-            name: schema_operator.operator_cls(self.queues) for name, schema_operator in self.schema_operators.items()
-        }
         self.tasks = {}
 
     def get_operator_status(self, name: str) -> Status:
