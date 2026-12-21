@@ -9,10 +9,9 @@ class TestJob:
         response.raise_for_status()
 
         assert response.status_code == 201
-        assert response.json() == [
-            {
-                "id": ANY,
-                "saga_name": "sum2",
-                "status": "AWAITING",
-            },
-        ]
+        assert response.json() == {
+            "id": ANY,
+            "saga_name": "sum2",
+            "status": "not_started",
+            "comment": None,
+        }
