@@ -48,7 +48,7 @@ class Saga(BaseSettings):
         return SchemaSaga(
             name=self.name,
             queues=set(self.queues),
-            operators={operator.name: operator.to_model() for operator in self.operators},
+            operators=[operator.to_model() for operator in self.operators],
         )
 
 

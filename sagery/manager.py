@@ -2,19 +2,18 @@ import logging
 from asyncio import Queue, Task, create_task, gather
 
 from sagery.enums import Status
-from sagery.operators import AbstractOperator
-from sagery.schema import Operator as SchemaOperator
+from sagery.schema import Operator
 
 logger = logging.getLogger(__name__)
 
 
 class Manager:
-    operators: dict[str, SchemaOperator]
+    operators: list[Operator]
     tasks: dict[str, Task]
 
     def __init__(
         self,
-        operators: dict[str, SchemaOperator],
+        operators: list[Operator],
         queues: dict[str, Queue],
     ):
         self.operators = operators
@@ -58,9 +57,9 @@ class Manager:
         return Status.RUNNING
 
     async def run(self) -> None:
-        for name, operator in self.operators.items():
-            logger.info(f"Starting operator {name}")
-            self.tasks[name] = create_task(operator.run(), name=name)
+        for operator in self.operators:
+            logger.info(f"Starting operator {operator.name}")
+            self.tasks[operator.name] = create_task(operator.operator_cls(self.queues).run(), name=operator.name)
         await gather(*self.tasks.values(), return_exceptions=True)
 
     def cancel(self) -> None:

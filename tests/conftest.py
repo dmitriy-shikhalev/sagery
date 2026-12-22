@@ -23,4 +23,4 @@ def job() -> Job:
 
 @pytest.fixture
 def manager() -> Manager:
-    return Manager(queues={}, schema_operators={"test": Mock()})
+    return Manager(queues={}, operators=[Mock()])

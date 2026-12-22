@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import uuid
-from typing import Any
 
 from sagery.enums import Status
 from sagery.manager import Manager
