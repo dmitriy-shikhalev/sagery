@@ -12,6 +12,11 @@ async def settings():
     return Settings()
 
 
+@pytest.fixture(scope="session")
+def saga_name() -> str:
+    return "sum2"
+
+
 @pytest.fixture
 def job() -> Job:
     queues = [Mock(), Mock()]
