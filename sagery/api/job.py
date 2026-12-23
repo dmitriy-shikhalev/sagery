@@ -1,6 +1,6 @@
 from typing import Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 
 from sagery.models import Job
 
@@ -15,6 +15,8 @@ async def create_job(saga_name: str, request: Request) -> Any:
 
 
 @job_router.get("/{job_id}", response_model=Job, status_code=200)
-async def get_job(job_id: str, request: Request) -> Any:
+async def get_job(saga_name: str, job_id: str, request: Request) -> Any:
     job = request.app.state.storage.get_job(job_id)
+    if job.saga.name != saga_name:
+        raise HTTPException(status_code=404)
     return job.as_model()
