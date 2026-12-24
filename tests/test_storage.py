@@ -41,7 +41,7 @@ class TestStorage:
         storage = Storage(sagas_dict)
 
         with patch.object(storage, "_jobs", {job.id: job}):
-            assert storage.get_job(job.id) == job
+            assert storage.get_job(job.saga.name, job.id) == job
 
     async def test_cancel_job(self) -> None:
         job = Mock()

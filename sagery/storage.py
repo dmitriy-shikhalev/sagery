@@ -13,8 +13,24 @@ class Storage:
         self._jobs[job.id] = job
         return job
 
-    def get_job(self, job_id: str) -> Job:
-        return self._jobs[job_id]
+    def get_job(self, saga_name: str, job_id: str) -> Job:
+        job = self._jobs[job_id]
+        if saga_name is not None and job.saga.name != saga_name:
+            raise ValueError(f"Not {saga_name} saga for job {job_id}")
+        return job
+
+    def get_job_list(self, saga_name: str) -> list[Job]:
+        jobs = list(self._jobs.values())
+
+        if saga_name is not None:
+            jobs_return = []
+            for job in jobs:
+                if job.saga.name == saga_name:
+                    jobs_return.append(job)
+        else:
+            jobs_return = jobs
+
+        return jobs_return
 
     async def start_job(self, job_id: str) -> Job:
         job = self._jobs[job_id]
